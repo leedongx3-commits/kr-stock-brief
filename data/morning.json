@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-19T01:52:47+09:00",
+  "generatedAtText": "2026-12-19 01:52:47",
+  "usSessionDate": "2026-12-18",
+  "krDate": "2026-12-18",
+  "us": {
+    "indices": [
+      {
+        "code": "DJI",
+        "name": "다우지수",
+        "symbol": "^DJI",
+        "kind": "index",
+        "close": 49843.1484,
+        "prevClose": 48973.7891,
+        "change": 869.3594,
+        "changeRate": 1.78,
+        "sessionDate": "2026-12-18",
+        "source": "query1.finance.yahoo.com /v8/finance/chart"
+      },
+      {
+        "code": "SPX",
+        "name": "S&P 500",
+        "symbol": "^GSPC",
+        "kind": "index",
+        "close": 7311.5098,
+        "prevClose": 7196.6001,
+        "change": 114.9097,
+        "changeRate": 1.6,
+        "sessionDate": "2026-12-18",
+        "source": "query1.finance.yahoo.com /v8/finance/chart"
+      },
+      {
+        "code": "IXIC",
+        "name": "나스닥",
+        "symbol": "^IXIC",
+        "kind": "index",
+        "close": 24794.5605,
+        "prevClose": 24420.1797,
+        "change": 374.3809,
+        "changeRate": 1.53,
+        "sessionDate": "2026-12-18",
+        "source": "query1.finance.yahoo.com /v8/finance/chart"
+      },
+      {
+        "code": "SOX",
+        "name": "필라델피아 반도체",
+        "symbol": "^SOX",
+        "kind": "index",
+        "close": 10123.7646,
+        "prevClose": 10180.0303,
+        "change": -56.2656,
+        "changeRate": -0.55,
+        "sessionDate": "2026-12-18",
+        "source": "query1.finance.yahoo.com /v8/finance/chart"
+      }
+    ],
+    "stocks": [
+      {
+        "code": "NVDA",
+        "name": "엔비디아",
+        "symbol": "NVDA",
+        "kind": "stock",
+        "close": 138.39,
+        "prevClose": 137.77,
+        "change": 0.62,
+        "changeRate": 0.45,
+        "sessionDate": "2026-12-18",
+        "source": "query1.finance.yahoo.com /v8/finance/chart"
+      },
+      {
+        "code": "MU",
+        "name": "마이크론",
+        "symbol": "MU",
+        "kind": "stock",
+        "close": 788.04,
+        "prevClose": 859.81,
+        "change": -71.77,
+        "changeRate": -8.35,
+        "sessionDate": "2026-12-18",
+        "source": "query1.finance.yahoo.com /v8/finance/chart"
+      }
+    ]
+  },
+  "macro": {
+    "usdkrw": {
+      "code": "USDKRW",
+      "name": "원/달러 환율",
+      "symbol": "USD/KRW",
+      "kind": "krw",
+      "close": 1342.1,
+      "change": 0.3,
+      "changeRate": 0.02,
+      "tradedAt": "2026-12-19T01:51:24+09:00",
+      "marketStatus": "OPEN",
+      "sessionDate": "2026-12-19",
+      "source": "stock.naver.com /api/securityService/marketindex/majors/exchange"
+    },
+    "wti": {
+      "code": "WTI",
+      "name": "WTI 유가",
+      "symbol": "CL=F",
+      "kind": "usd",
+      "close": 80.86,
+      "prevClose": 81.51,
+      "change": -0.65,
+      "changeRate": -0.8,
+      "sessionDate": "2026-12-18",
+      "source": "query1.finance.yahoo.com /v8/finance/chart"
+    },
+    "us10y": {
+      "code": "US10Y",
+      "name": "미 국채 10년물",
+      "symbol": "^TNX",
+      "kind": "pct",
+      "close": 4.979,
+      "prevClose": 4.971,
+      "change": 0.008,
+      "changeRate": 0.16,
+      "sessionDate": "2026-12-18",
+      "source": "query1.finance.yahoo.com /v8/finance/chart",
+      "changeBp": 0.8
+    }
+  },
+  "krStocks": [
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "market": "KOSPI",
+      "close": 177800,
+      "change": -1200,
+      "changeRate": -0.67,
+      "marketStatus": "CLOSE",
+      "tradedAt": "2026-12-18T20:00:00+09:00",
+      "source": "polling.finance.naver.com /api/realtime/domestic/stock"
+    },
+    {
+      "code": "000660",
+      "name": "SK하이닉스",
+      "market": "KOSPI",
+      "close": 1224000,
+      "change": 0,
+      "changeRate": 0.0,
+      "marketStatus": "CLOSE",
+      "tradedAt": "2026-12-18T20:00:00+09:00",
+      "source": "polling.finance.naver.com /api/realtime/domestic/stock"
+    },
+    {
+      "code": "005380",
+      "name": "현대차",
+      "market": "KOSPI",
+      "close": 274500,
+      "change": 9500,
+      "changeRate": 3.58,
+      "marketStatus": "CLOSE",
+      "tradedAt": "2026-12-18T20:00:00+09:00",
+      "source": "polling.finance.naver.com /api/realtime/domestic/stock"
+    },
+    {
+      "code": "000270",
+      "name": "기아",
+      "market": "KOSPI",
+      "close": 96600,
+      "change": 1400,
+      "changeRate": 1.47,
+      "marketStatus": "CLOSE",
+      "tradedAt": "2026-12-18T20:00:00+09:00",
+      "source": "polling.finance.naver.com /api/realtime/domestic/stock"
+    },
+    {
+      "code": "012450",
+      "name": "한화에어로스페이스",
+      "market": "KOSPI",
+      "close": 631000,
+      "change": -3000,
+      "changeRate": -0.47,
+      "marketStatus": "CLOSE",
+      "tradedAt": "2026-12-18T20:00:00+09:00",
+      "source": "polling.finance.naver.com /api/realtime/domestic/stock"
+    },
+    {
+      "code": "329180",
+      "name": "HD현대중공업",
+      "market": "KOSPI",
+      "close": 279000,
+      "change": 20000,
+      "changeRate": 7.72,
+      "marketStatus": "CLOSE",
+      "tradedAt": "2026-12-18T20:00:00+09:00",
+      "source": "polling.finance.naver.com /api/realtime/domestic/stock"
+    },
+    {
+      "code": "035420",
+      "name": "NAVER",
+      "market": "KOSPI",
+      "close": 150700,
+      "change": 1500,
+      "changeRate": 1.01,
+      "marketStatus": "CLOSE",
+      "tradedAt": "2026-12-18T20:00:00+09:00",
+      "source": "polling.finance.naver.com /api/realtime/domestic/stock"
+    },
+    {
+      "code": "105560",
+      "name": "KB금융",
+      "market": "KOSPI",
+      "close": 138200,
+      "change": 900,
+      "changeRate": 0.66,
+      "marketStatus": "CLOSE",
+      "tradedAt": "2026-12-18T20:00:00+09:00",
+      "source": "polling.finance.naver.com /api/realtime/domestic/stock"
+    },
+    {
+      "code": "373220",
+      "name": "LG에너지솔루션",
+      "market": "KOSPI",
+      "close": 351500,
+      "change": -7000,
+      "changeRate": -1.95,
+      "marketStatus": "CLOSE",
+      "tradedAt": "2026-12-18T20:00:00+09:00",
+      "source": "polling.finance.naver.com /api/realtime/domestic/stock"
+    },
+    {
+      "code": "034020",
+      "name": "두산에너빌리티",
+      "market": "KOSPI",
+      "close": 51200,
+      "change": 2400,
+      "changeRate": 4.92,
+      "marketStatus": "CLOSE",
+      "tradedAt": "2026-12-18T20:00:00+09:00",
+      "source": "polling.finance.naver.com /api/realtime/domestic/stock"
+    }
+  ],
+  "warnings": [],
+  "sources": [
+    "query1.finance.yahoo.com /v8/finance/chart (미국 지수·반도체주·WTI·미 10년물)",
+    "stock.naver.com /api/securityService/marketindex/majors/exchange (원/달러 환율)",
+    "polling.finance.naver.com /api/realtime/domestic/stock (국내 대장주)"
+  ],
+  "disclaimer": "공개 데이터 기반 참고용 개장 전 브리프입니다. 투자 판단의 근거로 삼기 전 원천 데이터를 확인하세요. 투자 권유가 아닙니다.",
+  "summary": {
+    "headline": "미 증시 상승 — 다우지수 +1.78% · S&P 500 +1.60% · 나스닥 +1.53%",
+    "lines": [
+      "미 증시 상승 — 다우지수 +1.78% · S&P 500 +1.60% · 나스닥 +1.53%",
+      "반도체 약세 — 필라델피아 반도체 -0.55% · 엔비디아 +0.45% · 마이크론 -8.35%",
+      "원/달러 1,342.10원 (+0.02%, 전일 대비 +0.30원) — 1,300원대",
+      "미 10년물 4.98% (+0.8bp) · WTI $80.86 (-0.80%)",
+      "국내 대장주 10종목 중 6종목 상승·3종목 하락 — 최고 HD현대중공업 +7.72%, 최저 LG에너지솔루션 -1.95%"
+    ],
+    "usDirection": "up",
+    "usDirectionText": "상승",
+    "semiconductorTone": "weak",
+    "usAvgChangeRate": 1.64
+  }
+}

@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="코스피·코스닥 지수, 원/달러 환율, 투자자별 순매수, 주요 종목을 매일 장 마감 후 자동으로 정리하는 한국 주식 시황 대시보드" />
+  <meta name="description" content="코스피·코스닥 지수, 원/달러 환율, 투자자별 순매수, 주요 종목을 매일 장 마감 후 정리하고, 평일 아침에는 미국 증시·매크로·국내 대장주 개장 전 브리프를 자동으로 보여 주는 한국 주식 대시보드" />
   <title>한국 주식 시황·수급 리포트</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 <meta name="theme-color" content="#0b0e14" />
 </head>
 <body>
@@ -31,89 +31,155 @@
   </header>
 
   <main id="main" class="container">
-    <section class="meta-bar" aria-live="polite">
-      <div class="meta-left">
-        <span id="market-date" class="pill pill-strong">기준일 불러오는 중…</span>
-        <span id="updated-at" class="meta-text">데이터 불러오는 중…</span>
+    <!-- 리포트 전환 탭 -->
+    <nav class="tabbar" role="tablist" aria-label="리포트 선택">
+      <button type="button" class="tab-btn is-active" id="tab-close" role="tab" aria-selected="true" aria-controls="panel-close" data-tab="close">📊 장 마감 시황·수급</button>
+      <button type="button" class="tab-btn" id="tab-morning" role="tab" aria-selected="false" aria-controls="panel-morning" data-tab="morning">🌅 개장 전 미국·매크로 브리프</button>
+    </nav>
+
+    <!-- ============================================================
+         탭 1. 장 마감 시황·수급 (기존 화면 그대로 유지)
+         ============================================================ -->
+    <div id="panel-close" class="tab-panel" role="tabpanel" aria-labelledby="tab-close">
+      <section class="meta-bar" aria-live="polite">
+        <div class="meta-left">
+          <span id="market-date" class="pill pill-strong">기준일 불러오는 중…</span>
+          <span id="updated-at" class="meta-text">데이터 불러오는 중…</span>
+        </div>
+        <span id="market-status" class="pill">—</span>
+      </section>
+
+      <div id="error-banner" class="banner banner-error" hidden>
+        데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요. <button type="button" id="retry-btn" class="link-btn">다시 시도</button>
       </div>
-      <span id="market-status" class="pill">—</span>
-    </section>
+      <div id="warning-banner" class="banner banner-warn" hidden></div>
 
-    <div id="error-banner" class="banner banner-error" hidden>
-      데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요. <button type="button" id="retry-btn" class="link-btn">다시 시도</button>
-    </div>
-    <div id="warning-banner" class="banner banner-warn" hidden></div>
+      <!-- 1. 지수·환율 요약 -->
+      <section aria-labelledby="h-summary">
+        <h2 id="h-summary" class="section-title">오늘의 시장 요약</h2>
+        <div id="summary-cards" class="cards-grid" aria-busy="true"></div>
+      </section>
 
-    <!-- 1. 지수·환율 요약 -->
-    <section aria-labelledby="h-summary">
-      <h2 id="h-summary" class="section-title">오늘의 시장 요약</h2>
-      <div id="summary-cards" class="cards-grid" aria-busy="true"></div>
-    </section>
+      <!-- 2. 투자자별 수급 -->
+      <section aria-labelledby="h-flows">
+        <div class="section-head">
+          <h2 id="h-flows" class="section-title">투자자별 순매수</h2>
+          <span class="section-note">당일 · 원 단위 집계(억원 표기)</span>
+        </div>
+        <div id="flows-grid" class="flows-grid" aria-busy="true"></div>
+      </section>
 
-    <!-- 2. 투자자별 수급 -->
-    <section aria-labelledby="h-flows">
-      <div class="section-head">
-        <h2 id="h-flows" class="section-title">투자자별 순매수</h2>
-        <span class="section-note">당일 · 원 단위 집계(억원 표기)</span>
-      </div>
-      <div id="flows-grid" class="flows-grid" aria-busy="true"></div>
-    </section>
-
-    <!-- 3. 주요 종목 -->
-    <section aria-labelledby="h-stocks">
-      <h2 id="h-stocks" class="section-title">주요 종목</h2>
-      <div class="stocks-grid">
-        <article class="panel" aria-labelledby="h-cap">
-          <div class="panel-head">
-            <h3 id="h-cap">시가총액 상위</h3>
-            <div class="seg" role="tablist" aria-label="시가총액 상위 시장 선택">
-              <button type="button" class="seg-btn is-active" data-market="KOSPI" role="tab" aria-selected="true">코스피</button>
-              <button type="button" class="seg-btn" data-market="KOSDAQ" role="tab" aria-selected="false">코스닥</button>
+      <!-- 3. 주요 종목 -->
+      <section aria-labelledby="h-stocks">
+        <h2 id="h-stocks" class="section-title">주요 종목</h2>
+        <div class="stocks-grid">
+          <article class="panel" aria-labelledby="h-cap">
+            <div class="panel-head">
+              <h3 id="h-cap">시가총액 상위</h3>
+              <div class="seg" role="tablist" aria-label="시가총액 상위 시장 선택">
+                <button type="button" class="seg-btn is-active" data-market="KOSPI" role="tab" aria-selected="true">코스피</button>
+                <button type="button" class="seg-btn" data-market="KOSDAQ" role="tab" aria-selected="false">코스닥</button>
+              </div>
             </div>
-          </div>
-          <div id="cap-table" class="table-wrap" aria-live="polite"></div>
-        </article>
+            <div id="cap-table" class="table-wrap" aria-live="polite"></div>
+          </article>
 
-        <article class="panel" aria-labelledby="h-tv">
-          <div class="panel-head"><h3 id="h-tv">거래대금 상위</h3></div>
-          <div id="tv-table" class="table-wrap"></div>
-        </article>
+          <article class="panel" aria-labelledby="h-tv">
+            <div class="panel-head"><h3 id="h-tv">거래대금 상위</h3></div>
+            <div id="tv-table" class="table-wrap"></div>
+          </article>
 
-        <article class="panel" aria-labelledby="h-div">
-          <div class="panel-head"><h3 id="h-div">배당수익률 상위</h3></div>
-          <div id="div-table" class="table-wrap"></div>
-        </article>
+          <article class="panel" aria-labelledby="h-div">
+            <div class="panel-head"><h3 id="h-div">배당수익률 상위</h3></div>
+            <div id="div-table" class="table-wrap"></div>
+          </article>
 
-        <article class="panel" aria-labelledby="h-value">
-          <div class="panel-head"><h3 id="h-value">저PBR 가치주</h3></div>
-          <div id="value-table" class="table-wrap"></div>
-        </article>
+          <article class="panel" aria-labelledby="h-value">
+            <div class="panel-head"><h3 id="h-value">저PBR 가치주</h3></div>
+            <div id="value-table" class="table-wrap"></div>
+          </article>
 
-        <article class="panel panel-wide" aria-labelledby="h-semi">
-          <div class="panel-head"><h3 id="h-semi">반도체 대표주</h3></div>
-          <div id="semi-table" class="table-wrap"></div>
-        </article>
+          <article class="panel panel-wide" aria-labelledby="h-semi">
+            <div class="panel-head"><h3 id="h-semi">반도체 대표주</h3></div>
+            <div id="semi-table" class="table-wrap"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. 최근 수급 추이 -->
+      <section id="history-section" aria-labelledby="h-history" hidden>
+        <div class="section-head">
+          <h2 id="h-history" class="section-title">최근 수급 추이</h2>
+          <span class="section-note">최근 영업일 5일 · 외국인 / 기관계 / 개인 순매수 (억원)</span>
+        </div>
+        <div class="panel">
+          <div id="history-table" class="table-wrap"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         탭 2. 개장 전 미국·매크로 브리프 (data/morning.json)
+         ============================================================ -->
+    <div id="panel-morning" class="tab-panel" role="tabpanel" aria-labelledby="tab-morning" hidden>
+      <section class="meta-bar" aria-live="polite">
+        <div class="meta-left">
+          <span id="am-session" class="pill pill-strong">기준일 불러오는 중…</span>
+          <span id="am-updated" class="meta-text">데이터 불러오는 중…</span>
+        </div>
+        <span id="am-badge" class="pill">🌅 평일 07:20 KST 자동 갱신</span>
+      </section>
+
+      <div id="am-error" class="banner banner-error" hidden>
+        아침 브리프 데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요. <button type="button" id="am-retry-btn" class="link-btn">다시 시도</button>
       </div>
-    </section>
+      <div id="am-warning" class="banner banner-warn" hidden></div>
 
-    <!-- 4. 최근 수급 추이 -->
-    <section id="history-section" aria-labelledby="h-history" hidden>
-      <div class="section-head">
-        <h2 id="h-history" class="section-title">최근 수급 추이</h2>
-        <span class="section-note">최근 영업일 5일 · 외국인 / 기관계 / 개인 순매수 (억원)</span>
-      </div>
-      <div class="panel">
-        <div id="history-table" class="table-wrap"></div>
-      </div>
-    </section>
+      <!-- 1. 자동 요약 -->
+      <section aria-labelledby="h-am-summary">
+        <h2 id="h-am-summary" class="section-title">오늘의 개장 전 요약</h2>
+        <article id="am-summary" class="panel morning-summary" aria-busy="true">
+          <div class="empty">요약 불러오는 중…</div>
+        </article>
+      </section>
+
+      <!-- 2. 미국 증시·반도체 -->
+      <section aria-labelledby="h-am-us">
+        <div class="section-head">
+          <h2 id="h-am-us" class="section-title">미국 증시 · 반도체</h2>
+          <span class="section-note">전일 미국 정규장 마감 기준 · 종가 및 전일 대비</span>
+        </div>
+        <div id="am-us-cards" class="cards-grid" aria-busy="true"></div>
+      </section>
+
+      <!-- 3. 매크로 -->
+      <section aria-labelledby="h-am-macro">
+        <div class="section-head">
+          <h2 id="h-am-macro" class="section-title">매크로</h2>
+          <span class="section-note">환율 · 유가 · 미 국채 10년물 금리</span>
+        </div>
+        <div id="am-macro-cards" class="cards-grid" aria-busy="true"></div>
+      </section>
+
+      <!-- 4. 국내 대장주 전일 종가 -->
+      <section aria-labelledby="h-am-kr">
+        <div class="section-head">
+          <h2 id="h-am-kr" class="section-title">한국 대장주 전일 종가</h2>
+          <span class="section-note" id="am-kr-note">전일 국내 정규장 마감 기준</span>
+        </div>
+        <div class="panel">
+          <div id="am-kr-table" class="table-wrap" aria-busy="true"></div>
+        </div>
+      </section>
+    </div>
 
     <footer class="footer">
       <p class="disclaimer" id="disclaimer">공개 데이터 기반 참고용 시황 요약입니다. 투자 판단의 근거로 삼기 전 원천 데이터를 확인하세요. 투자 권유가 아닙니다.</p>
       <p class="footer-sources" id="sources"></p>
-      <p class="footer-meta">GitHub Actions가 평일 15:45 KST(장 마감 후)에 자동 갱신합니다 · 소스: <a href="https://github.com/leedongx3-commits/kr-stock-brief" target="_blank" rel="noopener">leedongx3-commits/kr-stock-brief</a></p>
+      <p class="footer-meta">GitHub Actions가 평일 07:20 KST(개장 전 브리프)와 15:45 KST(장 마감 리포트)에 자동 갱신합니다 · 소스: <a href="https://github.com/leedongx3-commits/kr-stock-brief" target="_blank" rel="noopener">leedongx3-commits/kr-stock-brief</a></p>
     </footer>
   </main>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var state = { data: null, capMarket: 'KOSPI' };
+  var state = { data: null, capMarket: 'KOSPI', tab: 'close', morning: null, closeMeta: null, morningMeta: null };
 
   // ---------- helpers ----------
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -337,15 +337,220 @@
     });
   }
 
+  // ---------- tabs ----------
+  function applyFooterForTab() {
+    var meta = state.tab === 'morning' ? state.morningMeta : state.closeMeta;
+    if (!meta) return;
+    if (meta.disclaimer) $('#disclaimer').textContent = meta.disclaimer;
+    $('#sources').textContent = meta.sources && meta.sources.length ? '데이터 출처: ' + meta.sources.join(' · ') : '';
+  }
+
+  function activateTab(tab, updateHash) {
+    state.tab = tab === 'morning' ? 'morning' : 'close';
+    document.querySelectorAll('.tab-btn').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === state.tab;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var pc = $('#panel-close'), pm = $('#panel-morning');
+    if (pc) pc.hidden = state.tab !== 'close';
+    if (pm) pm.hidden = state.tab !== 'morning';
+    applyFooterForTab();
+    if (updateHash) {
+      try { history.replaceState(null, '', state.tab === 'morning' ? '#morning' : '#close'); } catch (e) {}
+    }
+  }
+
+  function initTabs() {
+    document.querySelectorAll('.tab-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        activateTab(b.getAttribute('data-tab'), true);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+    });
+    var initial = 'close';
+    var hash = (location.hash || '').replace('#', '');
+    if (hash === 'morning' || hash === 'close') {
+      initial = hash;
+    } else {
+      // 개장 전(00:00~08:59 KST)에는 아침 브리프를 먼저 보여 준다.
+      try {
+        var hk = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', hour: '2-digit', hour12: false }).format(new Date())) % 24;
+        if (hk < 9) initial = 'morning';
+      } catch (e) {}
+    }
+    activateTab(initial, false);
+  }
+
+  // ---------- morning brief (data/morning.json) ----------
+  function fmtSigned(v, digits) {
+    if (!isNum(v)) return '-';
+    var s = v > 0 ? '+' : (v < 0 ? '-' : '');
+    return s + Math.abs(v).toLocaleString('ko-KR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  function amCardBase(name, sub, cls, valueText, changeHtml, footHtml) {
+    return '' +
+      '<article class="card is-' + cls + '">' +
+        '<div class="card-head"><span class="card-name">' + esc(name) + '</span><span class="card-sub">' + esc(sub || '') + '</span></div>' +
+        '<div class="card-value">' + valueText + '</div>' +
+        '<div class="card-change ' + cls + '">' + changeHtml + '</div>' +
+        (footHtml ? '<div class="card-foot">' + footHtml + '</div>' : '') +
+      '</article>';
+  }
+
+  function amUsCard(x) {
+    if (!x || !isNum(x.close)) {
+      return '<article class="card"><div class="card-head"><span class="card-name">' + esc((x && x.name) || '지표') + '</span></div><div class="empty">데이터 없음</div></article>';
+    }
+    var cls = dirClass(x.changeRate);
+    var chg = '<span class="chev">' + arrow(x.change) + '</span>' + fmtNum(Math.abs(x.change || 0), 2) + ' (' + fmtRate(x.changeRate) + ')';
+    var foot = '<span>종가 <b>' + fmtNum(x.close, 2) + '</b></span>' +
+      '<span>' + (x.sessionDate ? fmtTimeShortDate(x.sessionDate) + ' 마감' : esc(x.code || '')) + '</span>';
+    return amCardBase(x.name, x.code, cls, fmtNum(x.close, 2), chg, foot);
+  }
+
+  function amFxCard(x) {
+    if (!x || !isNum(x.close)) {
+      return '<article class="card"><div class="card-head"><span class="card-name">원/달러 환율</span></div><div class="empty">데이터 없음</div></article>';
+    }
+    var cls = dirClass(x.changeRate);
+    var chg = '<span class="chev">' + arrow(x.change) + '</span>' + fmtNum(Math.abs(x.change || 0), 2) + '원 (' + fmtRate(x.changeRate) + ')';
+    var foot = (x.tradedAt ? '<span>' + fmtTimeShort(x.tradedAt) + ' 기준</span>' : '') + '<span>USD/KRW</span>';
+    return amCardBase(x.name || '원/달러 환율', 'USD/KRW', cls, fmtNum(x.close, 2) + '원', chg, foot);
+  }
+
+  function amWtiCard(x) {
+    if (!x || !isNum(x.close)) {
+      return '<article class="card"><div class="card-head"><span class="card-name">WTI 유가</span></div><div class="empty">데이터 없음</div></article>';
+    }
+    var cls = dirClass(x.changeRate);
+    var chg = '<span class="chev">' + arrow(x.change) + '</span>' + fmtNum(Math.abs(x.change || 0), 2) + ' (' + fmtRate(x.changeRate) + ')';
+    var foot = '<span>배럴당 달러</span>' + (x.sessionDate ? '<span>' + fmtTimeShortDate(x.sessionDate) + ' 기준</span>' : '');
+    return amCardBase(x.name || 'WTI 유가', x.symbol || 'CL=F', cls, '$' + fmtNum(x.close, 2), chg, foot);
+  }
+
+  function amRateCard(x) {
+    if (!x || !isNum(x.close)) {
+      return '<article class="card"><div class="card-head"><span class="card-name">미 국채 10년물</span></div><div class="empty">데이터 없음</div></article>';
+    }
+    var cls = dirClass(x.change);
+    var bp = isNum(x.changeBp) ? x.changeBp : (x.change * 100);
+    var chg = '<span class="chev">' + arrow(x.change) + '</span>' + fmtNum(Math.abs(bp || 0), 1) + 'bp (' + fmtRate(x.changeRate) + ')';
+    var foot = '<span>만기수익률</span>' + (x.sessionDate ? '<span>' + fmtTimeShortDate(x.sessionDate) + ' 기준</span>' : '');
+    return amCardBase(x.name || '미 국채 10년물', 'US 10Y', cls, fmtNum(x.close, 2) + '%', chg, foot);
+  }
+
+  function fmtTimeShortDate(dateStr) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || '')) return String(dateStr || '-');
+    return dateStr.slice(5).replace('-', '/');
+  }
+
+  function renderMorningSummary(m) {
+    var sum = (m.summary || {});
+    var lines = Array.isArray(sum.lines) ? sum.lines.slice() : [];
+    var headline = sum.headline || lines.shift() || '';
+    if (headline && lines[0] === headline) lines.shift();
+    var dir = sum.usDirection || 'unknown';
+    var toneCls = dir === 'up' ? 'up' : (dir === 'down' ? 'down' : 'flat');
+    var toneText = sum.usDirectionText ? '미 증시 ' + sum.usDirectionText : '요약';
+    var html = '<div class="summary-head">' +
+      '<span class="tone-pill ' + toneCls + '">' + esc(toneText) + '</span>' +
+      '<p class="summary-headline">' + esc(headline) + '</p>' +
+      '</div>';
+    if (lines.length) {
+      html += '<ul class="summary-lines">' + lines.map(function (l) {
+        return '<li>' + esc(l) + '</li>';
+      }).join('') + '</ul>';
+    }
+    var el = $('#am-summary');
+    el.innerHTML = html;
+    el.setAttribute('aria-busy', 'false');
+  }
+
+  function renderMorningMacro(macro) {
+    macro = macro || {};
+    var html = amFxCard(macro.usdkrw) + amWtiCard(macro.wti) + amRateCard(macro.us10y);
+    var el = $('#am-macro-cards');
+    el.innerHTML = html;
+    el.setAttribute('aria-busy', 'false');
+  }
+
+  function renderMorningUs(us) {
+    us = us || {};
+    var list = (us.indices || []).concat(us.stocks || []);
+    var el = $('#am-us-cards');
+    el.innerHTML = list.length ? list.map(amUsCard).join('') : '<article class="card"><div class="empty">미국 증시 데이터 없음</div></article>';
+    el.setAttribute('aria-busy', 'false');
+  }
+
+  function renderMorningKr(list) {
+    var el = $('#am-kr-table');
+    var rows = (list || []).map(function (x) {
+      return '<tr>' +
+        '<td class="name">' + esc(x.name || '-') + '<span class="code">' + esc(x.code || '') + (x.market ? ' · ' + esc(x.market) : '') + '</span></td>' +
+        '<td class="num-strong">' + fmtPrice(x.close) + '</td>' +
+        '<td class="' + dirClass(x.change) + '">' + fmtSigned(x.change, 0) + '원</td>' +
+        '<td class="' + dirClass(x.changeRate) + '">' + (isNum(x.changeRate) ? arrow(x.changeRate) + ' ' + Math.abs(x.changeRate).toFixed(2) + '%' : '-') + '</td>' +
+        '</tr>';
+    }).join('');
+    el.innerHTML = table(['종목', '전일 종가', '전일 대비', '등락률'], rows, '국내 대장주 데이터 없음');
+    el.setAttribute('aria-busy', 'false');
+  }
+
+  function renderMorning(m) {
+    state.morning = m;
+    state.morningMeta = { disclaimer: m.disclaimer, sources: m.sources || [] };
+    $('#am-error').hidden = true;
+
+    var parts = [];
+    if (m.usSessionDate) parts.push('미국 ' + m.usSessionDate + ' (' + weekdayKR(m.usSessionDate) + ') 마감');
+    $('#am-session').textContent = parts.length ? parts.join(' · ') : '기준일 -';
+    $('#am-updated').textContent = '생성 ' + (m.generatedAtText || '-') + ' KST';
+    if (m.krDate) $('#am-kr-note').textContent = '국내 ' + m.krDate + ' (' + weekdayKR(m.krDate) + ') 정규장 마감 기준';
+
+    if (m.warnings && m.warnings.length) {
+      var wb = $('#am-warning');
+      wb.hidden = false;
+      wb.textContent = '일부 데이터 수집 경고: ' + m.warnings.join(' | ');
+    } else {
+      $('#am-warning').hidden = true;
+    }
+
+    renderMorningSummary(m);
+    renderMorningUs(m.us || {});
+    renderMorningMacro(m.macro || {});
+    renderMorningKr(m.krStocks || []);
+    applyFooterForTab();
+  }
+
+  function loadMorning() {
+    fetchJson('data/morning.json?t=' + Date.now()).then(function (m) {
+      renderMorning(m);
+    }).catch(function (err) {
+      var banner = $('#am-error');
+      banner.hidden = false;
+      $('#am-updated').textContent = '불러오기 실패: ' + (err && err.message ? err.message : err);
+      $('#am-summary').innerHTML = '<div class="empty">아침 브리프 데이터를 불러오지 못했습니다.</div>';
+      $('#am-summary').setAttribute('aria-busy', 'false');
+      ['#am-us-cards', '#am-macro-cards', '#am-kr-table'].forEach(function (sel) {
+        var el = $(sel);
+        if (el) { el.innerHTML = '<div class="empty">데이터를 불러오지 못했습니다.</div>'; el.setAttribute('aria-busy', 'false'); }
+      });
+    });
+  }
+
   // ---------- load ----------
   function renderAll(data) {
     state.data = data;
+    state.closeMeta = { disclaimer: data.disclaimer, sources: data.sources || [] };
     $('#error-banner').hidden = true;
     renderMeta(data);
     renderSummary(data);
     renderFlows(data);
     renderStocks(data);
     renderHistory();
+    applyFooterForTab();
   }
 
   function load() {
@@ -364,8 +569,12 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     initTheme();
+    initTabs();
     var retry = $('#retry-btn');
     if (retry) retry.addEventListener('click', load);
+    var amRetry = $('#am-retry-btn');
+    if (amRetry) amRetry.addEventListener('click', loadMorning);
     load();
+    loadMorning();
   });
 })();
