@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-31T23:54:04+09:00",
-  "generatedAtText": "2026-12-31 23:54:04",
+  "generatedAt": "2027-01-02T00:23:58+09:00",
+  "generatedAtText": "2027-01-02 00:23:58",
   "marketDate": "2026-12-30",
   "indices": {
     "KOSPI": {
@@ -39,51 +39,51 @@
     "DXY": {
       "code": ".DXY",
       "name": "달러인덱스",
-      "value": 107.21,
-      "change": 0.21,
-      "changeRate": 0.2,
-      "direction": "상승",
-      "tradedAt": "2026-12-31T09:42:59-05:00",
+      "value": 107.44,
+      "change": 0.0,
+      "changeRate": 0.0,
+      "direction": "보합",
+      "tradedAt": "2027-01-01T10:13:37-05:00",
       "marketStatus": "OPEN"
     },
     "USDKRW": {
       "code": "FX_USDKRW",
       "name": "미국 USD",
-      "value": 1328.5,
-      "change": -8.0,
-      "changeRate": -0.6,
+      "value": 1334.0,
+      "change": -2.5,
+      "changeRate": -0.19,
       "direction": "하락",
-      "tradedAt": "2026-12-31T23:52:43+09:00",
+      "tradedAt": "2027-01-01T17:42:44+09:00",
       "marketStatus": "OPEN"
     },
     "EURKRW": {
       "code": "FX_EURKRW",
       "name": "유럽 EUR",
-      "value": 1404.76,
-      "change": -11.66,
-      "changeRate": -0.82,
+      "value": 1406.17,
+      "change": -10.25,
+      "changeRate": -0.72,
       "direction": "하락",
-      "tradedAt": "2026-12-31T23:52:43+09:00",
+      "tradedAt": "2027-01-01T17:42:44+09:00",
       "marketStatus": "OPEN"
     },
     "JPYKRW": {
       "code": "FX_JPYKRW",
       "name": "일본 JPY",
-      "value": 816.13,
-      "change": -6.84,
-      "changeRate": -0.83,
+      "value": 818.51,
+      "change": -4.46,
+      "changeRate": -0.54,
       "direction": "하락",
-      "tradedAt": "2026-12-31T23:52:43+09:00",
+      "tradedAt": "2027-01-01T17:42:44+09:00",
       "marketStatus": "OPEN"
     },
     "CNYKRW": {
       "code": "FX_CNYKRW",
       "name": "중국 CNY",
-      "value": 199.24,
-      "change": -1.38,
-      "changeRate": -0.69,
+      "value": 200.04,
+      "change": -0.58,
+      "changeRate": -0.29,
       "direction": "하락",
-      "tradedAt": "2026-12-31T23:52:43+09:00",
+      "tradedAt": "2027-01-01T17:42:44+09:00",
       "marketStatus": "OPEN"
     }
   },
